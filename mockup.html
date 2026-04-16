@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grocery App — Mockup</title>
+  <style>
+    :root {
+      --green:       #2d6a4f;
+      --green-light: #52b788;
+      --green-pale:  #d8f3dc;
+      --red:         #e63946;
+      --gray:        #6c757d;
+      --bg:          #f0f0f0;
+      --card:        #ffffff;
+      --border:      #dee2e6;
+      --text:        #212529;
+      --radius:      12px;
+      --shadow:      0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      padding: 40px 20px;
+      color: var(--text);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.1rem;
+      color: var(--gray);
+      margin-bottom: 32px;
+      font-weight: 400;
+    }
+
+    /* ── Phone gallery ──────────────────────────────────────── */
+    .gallery {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .screen-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .screen-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--green);
+    }
+
+    /* ── iPhone frame ────────────────────────────────────────── */
+    .phone {
+      width: 320px;
+      height: 640px;
+      background: #1a1a1a;
+      border-radius: 44px;
+      padding: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 6px;
+      background: #333;
+      border-radius: 3px;
+      z-index: 10;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 34px;
+      background: #f8f9fa;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Status bar ─────────────────────────────────────────── */
+    .status-bar {
+      background: var(--green);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* ── App header ─────────────────────────────────────────── */
+    .app-header {
+      background: var(--green);
+      color: white;
+      padding: 10px 16px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ── Scroll area ────────────────────────────────────────── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      scrollbar-width: none;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    /* ── Bottom nav ─────────────────────────────────────────── */
+    .bottom-nav {
+      display: flex;
+      background: white;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 8px 4px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.58rem;
+      color: var(--gray);
+      border: none;
+      background: none;
+    }
+
+    .nav-btn.active { color: var(--green); }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* ── Cards ──────────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--gray);
+      margin-bottom: 8px;
+    }
+
+    /* ── List items ─────────────────────────────────────────── */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #f0f0f0;
+      gap: 8px;
+    }
+    .list-item:last-child { border-bottom: none; }
+
+    .item-name { font-size: 0.82rem; font-weight: 600; }
+    .item-meta { font-size: 0.68rem; color: var(--gray); margin-top: 1px; }
+
+    .x-btn {
+      font-size: 0.75rem;
+      color: #ccc;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    /* ── Badge ──────────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      background: var(--green-pale);
+      color: var(--green);
+    }
+    .badge.sent { background: #fff3cd; color: #856404; }
+    .badge.confirmed { background: #d1fae5; color: #065f46; }
+
+    /* ── Buttons ─────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary   { background: var(--green); color: white; }
+    .btn-secondary { background: var(--green-pale); color: var(--green); }
+    .btn-full      { width: 100%; }
+
+    /* ── Input ───────────────────────────────────────────────── */
+    .mock-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.78rem;
+      background: white;
+      color: var(--gray);
+      margin-bottom: 8px;
+    }
+
+    .mock-input.small {
+      padding: 6px 8px;
+      font-size: 0.72rem;
+    }
+
+    .field-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--gray);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .field { margin-bottom: 8px; }
+
+    .row { display: flex; gap: 6px; }
+    .row .field { flex: 1; }
+
+    /* ── Toggle ──────────────────────────────────────────────── */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle {
+      width: 36px;
+      height: 20px;
+      border-radius: 10px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .toggle.on  { background: var(--green); }
+    .toggle.off { background: #dee2e6; }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+    }
+    .toggle.on::after  { left: 18px; }
+    .toggle.off::after { left: 2px; }
+
+    /* ── Meal card ───────────────────────────────────────────── */
+    .meal-card {
+      background: white;
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .meal-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .meal-meta {
+      font-size: 0.68rem;
+      color: var(--gray);
+    }
+    .meal-x {
+      position: absolute;
+      top: 8px; right: 10px;
+      color: #ccc;
+      font-size: 0.85rem;
+      background: none;
+      border: none;
+    }
+
+    /* ── Category header ─────────────────────────────────────── */
+    .cat-header {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--green);
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cat-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--green-pale);
+    }
+
+    /* ── SMS bubble (mockup) ──────────────────────────────────── */
+    .sms-section {
+      background: #f0f4f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .sms-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--gray);
+      margin-bottom: 6px;
+    }
+    .sms-bubble {
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      margin-bottom: 5px;
+      max-width: 85%;
+    }
+    .sms-bubble.received {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .sms-bubble.sent {
+      background: var(--green);
+      color: white;
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Grocery Planner — Screen Mockups</h1>
+
+<div class="gallery">
+
+  <!-- ── SCREEN 1: STAPLES ──────────────────────────────────── -->
+  <div class="screen-wrap">
+    <div class="screen-label">Staples</div>
+    <div class="phone">
+      <div class="screen">
+        <div class="status-bar"><span>9:41</span><span>⚡ 100%</span></div>
+        <div class="app-header">🛒 Grocery Planner</div>
+        <div class="scroll-area">
+
+          <div class="card">
+            <div class="card-title">Add Staple</div>
+            <div class="field">
+              <span class="field-label">Item Name</span>
+              <div class="mock-input">e.g. Organic Eggs</div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <span class="field-label">Qty</span>
+                <div class="mock-input small">12</div>
+              </div>
+              <div class="field">
+                <span class="field-label">Unit</span>
+                <div class="mock-input small">count</div>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">Category</span>
+              <div class="mock-input small">Dairy & Eggs ▾</div>
+            </div>
+            <button class="btn btn-primary btn-full">+ Add Staple</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Dairy & Eggs</div>
+            <div class="list-item">
+              <div>
+                <div class="item-name">Organic Eggs</div>
+                <div class="item-meta">12 count</div>
+              </div>
+              <button class="x-btn">✕</button>
+            </div>
+            <div class="list-item">
+              <div>
+                <div class="item-name">Whole Milk</div>
+                <div class="item-meta">1 gallon</div>
+              </div>
+              <button class="x-btn">✕</button>
+            </div>
+            <div class="list-item">
+              <div>
+                <div class="item-name">Greek Yogurt</div>
+                <div class="item-meta">32 oz</div>
+              </div>
+              <button class="x-btn">✕</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Produce</div>
+            <div class="list-item">
+              <div>
+                <div class="item-name">Bananas</div>
+                <div class="item-meta">1 bunch</div>
+              </div>
+              <button class="x-btn">✕</button>
+            </div>
+            <div class="list-item">
+              <div>
+                <div class="item-name">Baby Spinach</div>
+                <div class="item-meta">5 oz bag</div>
+              </div>
+              <button class="x-btn">✕</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Pantry & Dry Goods</div>
+            <div class="list-item">
+              <div>
+                <div class="item-name">Sourdough Bread</div>
+                <div class="item-meta">1 loaf</div>
+              </div>
+              <button class="x-btn">✕</button>
+            </div>
+            <div class="list-item">
+              <div>
+                <div class="item-name">Almond Butter</div>
+                <div class="item-meta">16 oz jar</div>
+              </div>
+              <button class="x-btn">✕</button>
+            </div>
+          </div>
+
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn active">
+            <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Staples
+          </button>
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Pantry
+          </button>
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Planner
+          </button>
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            My List
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 2: PANTRY ───────────────────────────────────── -->
+  <div class="screen-wrap">
+    <div class="screen-label">Pantry</div>
+    <div class="phone">
+      <div class="screen">
+        <div class="status-bar"><span>9:41</span><span>⚡ 100%</span></div>
+        <div class="app-header">🛒 Grocery Planner</div>
+        <div class="scroll-area">
+
+          <div class="card">
+            <div class="card-title">Add to Pantry Tracker</div>
+            <div style="display:flex;gap:6px;margin-bottom:8px">
+              <div class="mock-input" style="margin:0;flex:1">e.g. olive oil</div>
+              <button class="btn btn-secondary" style="white-space:nowrap;padding:6px 10px;font-size:0.72rem">Add</button>
+            </div>
+            <div style="font-size:0.68rem;color:var(--gray)">Toggle ON when you have it — it'll be skipped when generating your list.</div>
+          </div>
+
+          <div class="card">
+            <div class="list-item">
+              <div>
+                <div class="item-name" style="text-decoration:line-through;color:var(--gray)">Olive Oil</div>
+                <div class="item-meta">✓ In stock — will be skipped</div>
+              </div>
+              <div class="toggle-wrap">
+                <div class="toggle on"></div>
+                <button class="x-btn">✕</button>
+              </div>
+            </div>
+            <div class="list-item">
+              <div>
+                <div class="item-name" style="text-decoration:line-through;color:var(--gray)">Garlic</div>
+                <div class="item-meta">✓ In stock — will be skipped</div>
+              </div>
+              <div class="toggle-wrap">
+                <div class="toggle on"></div>
+                <button class="x-btn">✕</button>
+              </div>
+            </div>
+            <div class="list-item">
+              <div>
+                <div class="item-name" style="text-decoration:line-through;color:var(--gray)">Soy Sauce</div>
+                <div class="item-meta">✓ In stock — will be skipped</div>
+              </div>
+              <div class="toggle-wrap">
+                <div class="toggle on"></div>
+                <button class="x-btn">✕</button>
+              </div>
+            </div>
+            <div class="list-item">
+              <div>
+                <div class="item-name">Black Pepper</div>
+                <div class="item-meta">Need to buy</div>
+              </div>
+              <div class="toggle-wrap">
+                <div class="toggle off"></div>
+                <button class="x-btn">✕</button>
+              </div>
+            </div>
+            <div class="list-item">
+              <div>
+                <div class="item-name">Chicken Stock</div>
+                <div class="item-meta">Need to buy</div>
+              </div>
+              <div class="toggle-wrap">
+                <div class="toggle off"></div>
+                <button class="x-btn">✕</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Staples
+          </button>
+          <button class="nav-btn active">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Pantry
+          </button>
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Planner
+          </button>
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            My List
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 3: PLANNER ──────────────────────────────────── -->
+  <div class="screen-wrap">
+    <div class="screen-label">Planner</div>
+    <div class="phone">
+      <div class="screen">
+        <div class="status-bar"><span>9:41</span><span>⚡ 100%</span></div>
+        <div class="app-header">🛒 Grocery Planner</div>
+        <div class="scroll-area">
+
+          <div class="card">
+            <div class="card-title">This Week's Meals</div>
+            <div class="field">
+              <span class="field-label">Week Label (optional)</span>
+              <div class="mock-input">Week of Apr 8</div>
+            </div>
+          </div>
+
+          <div class="meal-card">
+            <button class="meal-x">×</button>
+            <div class="meal-name">Chicken Stir Fry</div>
+            <div class="meal-meta" style="margin-bottom:8px">allrecipes.com/recipe/228823</div>
+            <div class="row">
+              <div class="field">
+                <span class="field-label">Recipe serves</span>
+                <div class="mock-input small">4</div>
+              </div>
+              <div class="field">
+                <span class="field-label">Cooking for</span>
+                <div class="mock-input small">2</div>
+              </div>
+              <div class="field">
+                <span class="field-label">Days</span>
+                <div class="mock-input small">3</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="meal-card">
+            <button class="meal-x">×</button>
+            <div class="meal-name">Salmon & Roasted Veg</div>
+            <div class="meal-meta" style="margin-bottom:8px">nytimes.com/recipes/1019161</div>
+            <div class="row">
+              <div class="field">
+                <span class="field-label">Recipe serves</span>
+                <div class="mock-input small">4</div>
+              </div>
+              <div class="field">
+                <span class="field-label">Cooking for</span>
+                <div class="mock-input small">2</div>
+              </div>
+              <div class="field">
+                <span class="field-label">Days</span>
+                <div class="mock-input small">2</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="meal-card">
+            <button class="meal-x">×</button>
+            <div class="meal-name">Turkey Taco Bowl</div>
+            <div class="meal-meta" style="margin-bottom:8px">Pasted text recipe</div>
+            <div class="row">
+              <div class="field">
+                <span class="field-label">Recipe serves</span>
+                <div class="mock-input small">6</div>
+              </div>
+              <div class="field">
+                <span class="field-label">Cooking for</span>
+                <div class="mock-input small">2</div>
+              </div>
+              <div class="field">
+                <span class="field-label">Days</span>
+                <div class="mock-input small">2</div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-secondary btn-full" style="margin-bottom:8px">+ Add a Meal</button>
+          <button class="btn btn-primary btn-full">Generate My Grocery List</button>
+
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Staples
+          </button>
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Pantry
+          </button>
+          <button class="nav-btn active">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Planner
+          </button>
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            My List
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 4: MY LIST ──────────────────────────────────── -->
+  <div class="screen-wrap">
+    <div class="screen-label">My List</div>
+    <div class="phone">
+      <div class="screen">
+        <div class="status-bar"><span>9:41</span><span>⚡ 100%</span></div>
+        <div class="app-header">🛒 Grocery Planner</div>
+        <div class="scroll-area">
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div>
+                <div style="font-weight:700;font-size:0.9rem">Week of Apr 8</div>
+                <div style="font-size:0.68rem;color:var(--gray)">27 items · Stir Fry, Salmon, Tacos</div>
+              </div>
+              <span class="badge sent">sent</span>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-primary" style="font-size:0.72rem;padding:6px 10px">📱 Send SMS</button>
+              <button class="btn btn-secondary" style="font-size:0.72rem;padding:6px 10px">📋 Copy List</button>
+            </div>
+          </div>
+
+          <!-- SMS exchange preview -->
+          <div class="sms-section">
+            <div class="sms-label">SMS Review Thread</div>
+            <div class="sms-bubble received">🛒 Week of Apr 8 (27 items)<br>Meat & Seafood:<br>• 0.75 lbs chicken breast<br>• 0.5 lbs salmon fillet<br>…and 24 more</div>
+            <div class="sms-bubble sent">remove whole milk</div>
+            <div class="sms-bubble received">✅ Updated! Whole milk removed.<br>26 items remaining.<br>Text 'confirm' when ready.</div>
+            <div class="sms-bubble sent">confirm</div>
+            <div class="sms-bubble received">✅ Confirmed! Here's your Amazon list:<br>0.75 lbs chicken breast<br>0.5 lbs salmon fillet…</div>
+          </div>
+
+          <div class="cat-header">Produce</div>
+          <div class="card" style="padding:6px 12px">
+            <div class="list-item">
+              <div><div class="item-name">Broccoli</div><div class="item-meta">2 heads · Stir Fry</div></div>
+            </div>
+            <div class="list-item">
+              <div><div class="item-name">Baby Spinach</div><div class="item-meta">5 oz · staple</div></div>
+            </div>
+            <div class="list-item">
+              <div><div class="item-name">Zucchini</div><div class="item-meta">2 count · Salmon & Roasted Veg</div></div>
+            </div>
+            <div class="list-item">
+              <div><div class="item-name">Cherry Tomatoes</div><div class="item-meta">1 pint · Taco Bowl</div></div>
+            </div>
+          </div>
+
+          <div class="cat-header">Meat & Seafood</div>
+          <div class="card" style="padding:6px 12px">
+            <div class="list-item">
+              <div><div class="item-name">Chicken Breast</div><div class="item-meta">0.75 lbs · Stir Fry</div></div>
+            </div>
+            <div class="list-item">
+              <div><div class="item-name">Salmon Fillet</div><div class="item-meta">0.5 lbs · Salmon & Roasted Veg</div></div>
+            </div>
+            <div class="list-item">
+              <div><div class="item-name">Ground Turkey</div><div class="item-meta">0.67 lbs · Taco Bowl</div></div>
+            </div>
+          </div>
+
+          <div class="cat-header">Dairy & Eggs</div>
+          <div class="card" style="padding:6px 12px">
+            <div class="list-item">
+              <div><div class="item-name">Organic Eggs</div><div class="item-meta">12 count · staple</div></div>
+            </div>
+            <div class="list-item">
+              <div><div class="item-name">Greek Yogurt</div><div class="item-meta">32 oz · staple</div></div>
+            </div>
+          </div>
+
+        </div>
+        <div class="bottom-nav">
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Staples
+          </button>
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Pantry
+          </button>
+          <button class="nav-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Planner
+          </button>
+          <button class="nav-btn active">
+            <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            My List
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end gallery -->
+
+</body>
+</html>

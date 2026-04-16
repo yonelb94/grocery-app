@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Groceries" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Grocery Planner</title>
+  <style>
+    :root {
+      --green:       #2d6a4f;
+      --green-light: #52b788;
+      --green-pale:  #d8f3dc;
+      --red:         #e63946;
+      --gray:        #6c757d;
+      --bg:          #f8f9fa;
+      --card:        #ffffff;
+      --border:      #dee2e6;
+      --text:        #212529;
+      --radius:      12px;
+      --shadow:      0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 80px; /* space for bottom nav */
+    }
+
+    /* ── Header ────────────────────────────────────────────────────── */
+    header {
+      background: var(--green);
+      color: white;
+      padding: 16px 20px;
+      padding-top: max(16px, env(safe-area-inset-top));
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ── Bottom Nav ─────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 100;
+    }
+
+    nav button {
+      flex: 1;
+      border: none;
+      background: none;
+      padding: 10px 4px;
+      font-size: 0.65rem;
+      color: var(--gray);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s;
+    }
+
+    nav button.active { color: var(--green); }
+    nav button svg { width: 22px; height: 22px; }
+
+    /* ── Pages ─────────────────────────────────────────────────────── */
+    .page { display: none; padding: 16px; }
+    .page.active { display: block; }
+
+    /* ── Cards ─────────────────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 { font-size: 0.85rem; color: var(--gray); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+
+    /* ── Buttons ────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.75; }
+    .btn-primary   { background: var(--green); color: white; }
+    .btn-secondary { background: var(--green-pale); color: var(--green); }
+    .btn-danger    { background: #fde8e8; color: var(--red); }
+    .btn-full      { width: 100%; justify-content: center; }
+
+    /* ── Form elements ─────────────────────────────────────────────── */
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: white;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--green-light); }
+    textarea { resize: vertical; min-height: 80px; }
+    label { font-size: 0.85rem; font-weight: 600; color: var(--gray); display: block; margin-bottom: 4px; }
+    .field { margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; }
+    .row .field { flex: 1; }
+
+    /* ── List items ─────────────────────────────────────────────────── */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-item .info { flex: 1; }
+    .list-item .name { font-weight: 600; font-size: 0.95rem; }
+    .list-item .meta { font-size: 0.78rem; color: var(--gray); margin-top: 2px; }
+    .list-item .actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .icon-btn { background: none; border: none; cursor: pointer; padding: 4px; color: var(--gray); }
+    .icon-btn:hover { color: var(--red); }
+
+    /* ── Category badge ──────────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--green-pale);
+      color: var(--green);
+    }
+
+    /* ── Toggle (pantry) ─────────────────────────────────────────────── */
+    .toggle {
+      appearance: none;
+      width: 44px;
+      height: 24px;
+      background: var(--border);
+      border-radius: 12px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .toggle:checked { background: var(--green); }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      background: white;
+      border-radius: 50%;
+      top: 2px; left: 2px;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle:checked::after { transform: translateX(20px); }
+
+    /* ── Meal card in planner ──────────────────────────────────────────── */
+    .meal-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .meal-card .remove-meal {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: none; border: none;
+      color: var(--gray); cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+
+    /* ── Grocery list display ─────────────────────────────────────────── */
+    .category-group { margin-bottom: 16px; }
+    .category-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--green);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .category-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--green-pale);
+    }
+
+    /* ── Toast ────────────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #333;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── Spinner ──────────────────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Empty state ──────────────────────────────────────────────────── */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray);
+    }
+    .empty .icon { font-size: 2.5rem; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  🛒 <span>Grocery Planner</span>
+</header>
+
+<!-- ── Pages ─────────────────────────────────────────────────────────── -->
+
+<!-- STAPLES -->
+<div id="page-staples" class="page active">
+  <div class="card">
+    <h3>Add Staple</h3>
+    <div class="field"><label>Item Name</label><input id="s-name" placeholder="e.g. Organic Eggs" /></div>
+    <div class="row">
+      <div class="field"><label>Qty</label><input id="s-qty" type="number" placeholder="12" /></div>
+      <div class="field"><label>Unit</label><input id="s-unit" placeholder="count" /></div>
+    </div>
+    <div class="field">
+      <label>Category</label>
+      <select id="s-cat">
+        <option>Produce</option><option>Meat & Seafood</option>
+        <option selected>Dairy & Eggs</option><option>Bakery</option>
+        <option>Frozen</option><option>Pantry & Dry Goods</option>
+        <option>Beverages</option><option>Snacks</option>
+        <option>Household</option><option>Personal Care</option><option>Other</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="addStaple()">+ Add Staple</button>
+  </div>
+  <div id="staples-list"></div>
+</div>
+
+<!-- PANTRY -->
+<div id="page-pantry" class="page">
+  <div class="card">
+    <h3>Add to Pantry Tracker</h3>
+    <div class="row">
+      <div class="field"><input id="p-name" placeholder="e.g. olive oil" /></div>
+      <button class="btn btn-secondary" onclick="addPantryItem()" style="margin-bottom:12px;white-space:nowrap">Add</button>
+    </div>
+    <p style="font-size:0.8rem;color:var(--gray)">Toggle items ON when you have them. They'll be skipped in list generation.</p>
+  </div>
+  <div id="pantry-list"></div>
+</div>
+
+<!-- PLANNER -->
+<div id="page-planner" class="page">
+  <div class="card">
+    <h3>This Week's Meals</h3>
+    <div class="field">
+      <label>Week Label (optional)</label>
+      <input id="week-label" placeholder="e.g. Week of Apr 8" />
+    </div>
+  </div>
+
+  <div id="meals-container"></div>
+
+  <button class="btn btn-secondary btn-full" onclick="addMealCard()" style="margin-bottom:12px">
+    + Add a Meal
+  </button>
+
+  <button class="btn btn-primary btn-full" id="generate-btn" onclick="generateList()">
+    Generate My Grocery List
+  </button>
+</div>
+
+<!-- LIST -->
+<div id="page-list" class="page">
+  <div id="list-header" class="card" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div>
+        <div style="font-weight:700;font-size:1rem" id="list-title">Grocery List</div>
+        <div style="font-size:0.8rem;color:var(--gray)" id="list-meta"></div>
+      </div>
+      <span id="list-status-badge" class="badge"></span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="sendTelegram()" id="telegram-btn">✈️ Send to Telegram</button>
+      <button class="btn btn-secondary" onclick="copyList()">📋 Copy List</button>
+    </div>
+  </div>
+  <div id="grocery-list-display"></div>
+</div>
+
+<!-- ── Bottom Nav ──────────────────────────────────────────────────────── -->
+<nav>
+  <button class="active" onclick="showPage('staples', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+    Staples
+  </button>
+  <button onclick="showPage('pantry', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Pantry
+  </button>
+  <button onclick="showPage('planner', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Planner
+  </button>
+  <button onclick="showPage('list', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    My List
+  </button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────────────────
+// Change this to your deployed backend URL (e.g. https://grocery-app.railway.app)
+const API = "http://localhost:8000";
+
+// ── State ─────────────────────────────────────────────────────────────────
+let staples   = [];
+let pantry    = [];
+let mealCards = [];   // {id, name, url, text, originalServings, targetServings, days}
+let currentList = null;
+
+// ── Navigation ────────────────────────────────────────────────────────────
+function showPage(name, btn) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById("page-" + name).classList.add("active");
+  btn.classList.add("active");
+
+  if (name === "staples") loadStaples();
+  if (name === "pantry")  loadPantry();
+  if (name === "list")    loadCurrentList();
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────
+function toast(msg, duration = 2500) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), duration);
+}
+
+// ── API helpers ───────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: { "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(err.detail || "Request failed");
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+// ── STAPLES PAGE ──────────────────────────────────────────────────────────
+async function loadStaples() {
+  staples = await api("GET", "/staples/");
+  renderStaples();
+}
+
+function renderStaples() {
+  const el = document.getElementById("staples-list");
+  if (!staples.length) {
+    el.innerHTML = `<div class="empty"><div class="icon">📋</div>No staples yet. Add the items you buy every week.</div>`;
+    return;
+  }
+
+  // Group by category
+  const grouped = {};
+  staples.forEach(s => {
+    (grouped[s.category] = grouped[s.category] || []).push(s);
+  });
+
+  el.innerHTML = Object.entries(grouped).map(([cat, items]) => `
+    <div class="card">
+      <h3>${cat}</h3>
+      ${items.map(s => `
+        <div class="list-item">
+          <div class="info">
+            <div class="name">${s.name}</div>
+            <div class="meta">${s.quantity ? s.quantity + " " : ""}${s.unit || ""}</div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn" onclick="deleteStaple(${s.id})" title="Remove">✕</button>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `).join("");
+}
+
+async function addStaple() {
+  const name = document.getElementById("s-name").value.trim();
+  if (!name) { toast("Enter an item name"); return; }
+  await api("POST", "/staples/", {
+    name,
+    quantity: parseFloat(document.getElementById("s-qty").value) || null,
+    unit:     document.getElementById("s-unit").value.trim() || null,
+    category: document.getElementById("s-cat").value,
+  });
+  document.getElementById("s-name").value = "";
+  document.getElementById("s-qty").value = "";
+  document.getElementById("s-unit").value = "";
+  await loadStaples();
+  toast("Staple added ✓");
+}
+
+async function deleteStaple(id) {
+  if (!confirm("Remove this staple?")) return;
+  await api("DELETE", `/staples/${id}`);
+  await loadStaples();
+  toast("Removed");
+}
+
+// ── PANTRY PAGE ───────────────────────────────────────────────────────────
+async function loadPantry() {
+  pantry = await api("GET", "/pantry/");
+  renderPantry();
+}
+
+function renderPantry() {
+  const el = document.getElementById("pantry-list");
+  if (!pantry.length) {
+    el.innerHTML = `<div class="empty"><div class="icon">🏠</div>Track what you already have at home.</div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="card">
+      ${pantry.map(p => `
+        <div class="list-item">
+          <div class="info">
+            <div class="name" style="${p.in_stock ? 'text-decoration:line-through;color:var(--gray)' : ''}">${p.name}</div>
+            <div class="meta">${p.in_stock ? "✓ In stock — will be skipped" : "Need to buy"}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="checkbox" class="toggle" ${p.in_stock ? "checked" : ""}
+              onchange="togglePantry(${p.id}, this.checked)" />
+            <button class="icon-btn" onclick="deletePantryItem(${p.id})">✕</button>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+async function addPantryItem() {
+  const name = document.getElementById("p-name").value.trim();
+  if (!name) return;
+  await api("POST", "/pantry/", { name, in_stock: false });
+  document.getElementById("p-name").value = "";
+  await loadPantry();
+}
+
+async function togglePantry(id, inStock) {
+  await api("PUT", `/pantry/${id}`, { in_stock: inStock });
+  await loadPantry();
+  toast(inStock ? "Marked in stock ✓" : "Marked as needed");
+}
+
+async function deletePantryItem(id) {
+  await api("DELETE", `/pantry/${id}`);
+  await loadPantry();
+}
+
+// ── PLANNER PAGE ──────────────────────────────────────────────────────────
+let mealCardCount = 0;
+
+function addMealCard() {
+  const id = ++mealCardCount;
+  const container = document.getElementById("meals-container");
+  const div = document.createElement("div");
+  div.className = "meal-card";
+  div.id = `meal-card-${id}`;
+  div.innerHTML = `
+    <button class="remove-meal" onclick="removeMealCard(${id})">×</button>
+    <div class="field">
+      <label>Meal Name (optional)</label>
+      <input id="mc-name-${id}" placeholder="e.g. Chicken Stir Fry" />
+    </div>
+    <div class="field">
+      <label>Recipe URL</label>
+      <input id="mc-url-${id}" placeholder="https://allrecipes.com/..." />
+    </div>
+    <div class="field">
+      <label>Or paste recipe text</label>
+      <textarea id="mc-text-${id}" placeholder="Paste ingredients here if no URL..."></textarea>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Recipe serves</label>
+        <input id="mc-orig-${id}" type="number" placeholder="4" value="4" min="1" />
+      </div>
+      <div class="field">
+        <label>I'm cooking for</label>
+        <input id="mc-target-${id}" type="number" placeholder="2" value="2" min="1" />
+      </div>
+      <div class="field">
+        <label>Days</label>
+        <input id="mc-days-${id}" type="number" placeholder="1" value="1" min="1" />
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+}
+
+function removeMealCard(id) {
+  document.getElementById(`meal-card-${id}`).remove();
+}
+
+function getMealSelections() {
+  const cards = document.querySelectorAll(".meal-card");
+  return Array.from(cards).map(card => {
+    const id = card.id.replace("meal-card-", "");
+    return {
+      name:              document.getElementById(`mc-name-${id}`).value.trim() || null,
+      source_url:        document.getElementById(`mc-url-${id}`).value.trim() || null,
+      source_text:       document.getElementById(`mc-text-${id}`).value.trim() || null,
+      original_servings: parseInt(document.getElementById(`mc-orig-${id}`).value) || 4,
+      target_servings:   parseInt(document.getElementById(`mc-target-${id}`).value) || 2,
+      days:              parseInt(document.getElementById(`mc-days-${id}`).value) || 1,
+    };
+  });
+}
+
+async function generateList() {
+  const meals = getMealSelections();
+  if (!meals.length) { toast("Add at least one meal first"); return; }
+
+  const btn = document.getElementById("generate-btn");
+  btn.innerHTML = `<span class="spinner"></span> Generating...`;
+  btn.disabled = true;
+
+  try {
+    const payload = {
+      meals,
+      week_label: document.getElementById("week-label").value.trim() || null,
+    };
+    currentList = await api("POST", "/list/generate", payload);
+    toast("List generated! ✓");
+    showPage("list", document.querySelector("nav button:last-child"));
+  } catch (e) {
+    toast("Error: " + e.message);
+  } finally {
+    btn.innerHTML = "Generate My Grocery List";
+    btn.disabled = false;
+  }
+}
+
+// ── LIST PAGE ─────────────────────────────────────────────────────────────
+async function loadCurrentList() {
+  try {
+    currentList = await api("GET", "/list/current");
+    renderList();
+  } catch {
+    document.getElementById("grocery-list-display").innerHTML =
+      `<div class="empty"><div class="icon">🛒</div>No list yet. Go to Planner to generate one.</div>`;
+  }
+}
+
+function renderList() {
+  if (!currentList) return;
+
+  const header = document.getElementById("list-header");
+  header.style.display = "block";
+  document.getElementById("list-title").textContent =
+    currentList.week_label || "Grocery List";
+  document.getElementById("list-meta").textContent =
+    `${currentList.items.length} items · ${currentList.meals_used.join(", ") || "Staples only"}`;
+  const badge = document.getElementById("list-status-badge");
+  badge.textContent = currentList.status;
+  badge.style.background = currentList.status === "confirmed" ? "#d1fae5" : "";
+  badge.style.color = currentList.status === "confirmed" ? "#065f46" : "";
+
+  // Group by category
+  const grouped = {};
+  currentList.items.forEach(item => {
+    (grouped[item.category] = grouped[item.category] || []).push(item);
+  });
+
+  const el = document.getElementById("grocery-list-display");
+  if (!Object.keys(grouped).length) {
+    el.innerHTML = `<div class="empty"><div class="icon">✅</div>Your list is empty.</div>`;
+    return;
+  }
+
+  el.innerHTML = Object.entries(grouped).map(([cat, items]) => `
+    <div class="category-group">
+      <div class="category-title">${cat}</div>
+      <div class="card" style="padding:8px 16px">
+        ${items.map(item => `
+          <div class="list-item">
+            <div class="info">
+              <div class="name">${item.name}</div>
+              <div class="meta">${item.quantity ? item.quantity + " " : ""}${item.unit || ""} ${item.source !== "staple" ? "· " + item.source : ""}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `).join("");
+}
+
+async function sendTelegram() {
+  if (!currentList) return;
+  const btn = document.getElementById("telegram-btn");
+  btn.innerHTML = `<span class="spinner"></span> Sending...`;
+  btn.disabled = true;
+  try {
+    await api("POST", `/list/${currentList.id}/send-telegram`);
+    toast("Sent to Telegram! Check your bot chat. ✓");
+    currentList.status = "sent";
+    renderList();
+  } catch (e) {
+    toast("Telegram error: " + e.message);
+  } finally {
+    btn.innerHTML = "✈️ Send to Telegram";
+    btn.disabled = false;
+  }
+}
+
+function copyList() {
+  if (!currentList) return;
+  const text = currentList.items.map(i => {
+    const qty = i.quantity ? `${i.quantity} ${i.unit || ""}`.trim() + " " : "";
+    return qty + i.name;
+  }).join("\n");
+  navigator.clipboard.writeText(text).then(() => toast("Copied to clipboard ✓"));
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+loadStaples();
+</script>
+</body>
+</html>
